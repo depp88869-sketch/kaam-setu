@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kaam Setu — Local Services</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#087f70">
+<style>
+:root{--ink:#142b2b;--muted:#667776;--brand:#087f70;--brand2:#0ba18c;--bg:#f4f7f6;--card:#fff;--line:#e1e9e6;--danger:#d94b4b;--shadow:0 8px 24px rgba(16,50,45,.07)}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(120deg,#073e3a,#087f70);color:white;padding:22px max(18px,calc((100vw - 1120px)/2));}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:#fff;color:#087f70;display:grid;place-items:center;font-weight:900;font-size:20px}.brand h1{font-size:23px;margin:0}.brand p{margin:3px 0 0;opacity:.8;font-size:13px}
+nav{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}nav button{border:1px solid #ffffff50;background:#ffffff16;color:white;border-radius:10px;padding:10px 15px;font-weight:650;cursor:pointer}nav button.active,nav button:hover{background:white;color:#07695d}
+main{max-width:1120px;margin:26px auto;padding:0 18px 50px}.hero{background:linear-gradient(135deg,#e4f5f0,#f8fffc);border:1px solid #d7eae4;border-radius:18px;padding:25px;margin-bottom:20px}.hero h2{margin:0 0 9px;font-size:26px}.hero p{color:var(--muted);margin:0;line-height:1.5}
+section{display:none}section.active{display:block}.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}.panel h2,.panel h3{margin-top:0}.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:190px}
+label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}input,select,textarea{width:100%;border:1px solid #d5e0dd;border-radius:10px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:76px;resize:vertical}button.primary,button.secondary,button.danger{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer;margin-top:13px}button.primary{background:var(--brand);color:white}button.secondary{background:#eaf4f1;color:#126b60}button.danger{background:#fff0f0;color:var(--danger)}button:disabled{opacity:.5;cursor:not-allowed}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.worker-card{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 3px 12px #133f3510}.worker-card h3{margin:0 0 5px}.tag{display:inline-block;border-radius:99px;padding:5px 9px;background:#eef5f3;color:#256a61;font-size:12px;font-weight:700;margin:3px 4px 3px 0}.status{font-size:12px;font-weight:700}.status.available{color:#12834e}.status.busy{color:#b97700}.status.offline{color:#6e7880}.muted{color:var(--muted);font-size:14px}.price{font-size:20px;font-weight:800;margin:10px 0}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed #cbd8d4;border-radius:12px}.small{font-size:12px;color:var(--muted)}.request-list{display:grid;gap:12px}.request{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}.request h4{margin:0 0 7px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#173d38;color:white;padding:12px 18px;border-radius:12px;box-shadow:var(--shadow);display:none;z-index:9}.footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
+@media(max-width:620px){header{padding:18px}.brand h1{font-size:20px}main{margin:16px auto;padding:0 12px 36px}.hero{padding:19px}.hero h2{font-size:22px}.panel{padding:16px}nav button{flex:1;padding:10px 8px;font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">KS</div><div><h1>Kaam Setu</h1><p>Connect with skilled local workers</p></div></div>
+ <nav>
+  <button class="active" data-tab="customer">Find Workers</button>
+  <button data-tab="worker">Worker Join</button>
+  <button data-tab="requests">Requests</button>
+  <button data-tab="admin">Admin</button>
+ </nav>
+</header>
+<main>
+ <div class="hero"><h2>Find the right worker for your work.</h2><p>Browse profiles, compare skills and prices, and choose the worker you want. Worker availability and request status are shown clearly.</p></div>
+
+<section id="customer" class="active">
+ <div class="panel">
+  <h2>Find a worker</h2>
+  <div class="row">
+   <div><label for="filterSkill">Work category</label><select id="filterSkill"><option value="">All categories</option></select></div>
+   <div><label for="filterArea">Area / locality</label><input id="filterArea" placeholder="e.g. Phulbani, Main market"></div>
+   <div><label for="filterStatus">Availability</label><select id="filterStatus"><option value="">All statuses</option><option>Available</option><option>Busy</option><option>Offline</option></select></div>
+  </div>
+  <button class="secondary" id="clearFilters">Clear filters</button>
+ </div>
+ <div id="workerCards" class="cards"></div>
+</section>
+
+<section id="worker">
+ <div class="panel">
+  <h2>Join as a worker</h2><p class="muted">Create a profile so customers can find and contact you. Use a phone number you are comfortable sharing in this demo.</p>
+  <form id="workerForm">
+   <div class="row">
+    <div><label>Full name *</label><input id="wName" required maxlength="60" placeholder="Your name"></div>
+    <div><label>Phone number *</label><input id="wPhone" required inputmode="tel" maxlength="20" placeholder="Contact number"></div>
+   </div>
+   <div class="row">
+    <div><label>Skill / work category *</label><select id="wSkill" required></select></div>
+    <div><label>Area / locality *</label><input id="wArea" required maxlength="80" placeholder="Your service area"></div>
+   </div>
+   <div class="row">
+    <div><label>Price (₹) — optional</label><input id="wPrice" inputmode="decimal" type="number" min="0" placeholder="e.g. 500"></div>
+    <div><label>Rate type</label><select id="wRate"><option>Per job</option><option>Per day</option><option>Per hour</option><option>Price negotiable</option></select></div>
+   </div>
+   <label>Experience / short description</label><textarea id="wDesc" maxlength="280" placeholder="Tell customers about your experience and services"></textarea>
+   <label>Availability</label><select id="wStatus"><option>Available</option><option>Busy</option><option>Offline</option></select>
+   <button class="primary" type="submit">Create worker profile</button>
+  </form>
+ </div>
+ <div class="panel"><h3>Your saved profile (this browser)</h3><p class="muted">Worker profiles are saved locally in this demo. There is no online account system yet.</p><div id="myProfiles"></div></div>
+</section>
+
+<section id="requests">
+ <div class="panel"><h2>Work requests</h2><p class="muted">Requests made by customers appear here. In this demo, customer and worker actions share one browser.</p><div id="requestList" class="request-list"></div></div>
+</section>
+
+<section id="admin">
+ <div class="panel"><h2>Admin overview</h2><p class="muted">Demo admin dashboard — no password protection yet. Do not use this for live/public data.</p><div class="row"><div class="worker-card"><h3 id="statWorkers">0</h3><span class="muted">Worker profiles</span></div><div class="worker-card"><h3 id="statRequests">0</h3><span class="muted">Total requests</span></div><div class="worker-card"><h3 id="statPending">0</h3><span class="muted">Pending requests</span></div></div></div>
+ <div class="panel"><h3>Worker directory (admin)</h3><div id="adminWorkers" class="cards"></div><button class="danger" id="resetDemo">Reset demo data</button></div>
+</section>
+</main>
+<div class="footer">Kaam Setu V1 Demo • Browser-local prototype • Not yet an online marketplace</div>
+<div class="toast" id="toast"></div>
+<script>
+const SKILLS=["Plumber","Electrician","Carpenter","Painter","Mason","House Cleaning","Gardener","Mechanic","AC Repair","Other"];
+const KEY_W="kaamsetu_workers_v1",KEY_R="kaamsetu_requests_v1";
+const read=(key,def=[])=>{try{return JSON.parse(localStorage.getItem(key))||def}catch{return def}};
+const save=(key,val)=>localStorage.setItem(key,JSON.stringify(val));
+let workers=read(KEY_W),requests=read(KEY_R);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){let t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",2600)}
+function fillSkillSelects(){["filterSkill","wSkill"].forEach(id=>{let el=$(id);el.innerHTML=(id==="filterSkill"?'<option value="">All categories</option>':'<option value="" disabled selected>Select a skill</option>')+SKILLS.map(s=>`<option>${esc(s)}</option>`).join("")})}
+function statusClass(s){return s.toLowerCase()}
+function priceText(w){if(w.price===""||w.price===null||w.price===undefined)return "Price not listed";if(w.rate==="Price negotiable")return `₹${w.price} • Negotiable`;return `₹${Number(w.price).toLocaleString("en-IN")} ${w.rate==="Per job"?"per job":w.rate==="Per day"?"per day":"per hour"}`}
+function workerCard(w,admin=false){return `<article class="worker-card"><h3>${esc(w.name)}</h3><span class="tag">${esc(w.skill)}</span><span class="status ${statusClass(w.status)}">● ${esc(w.status)}</span><p class="muted">📍 ${esc(w.area)} &nbsp; • &nbsp; ☎ ${esc(w.phone)}</p><div class="price">${esc(priceText(w))}</div><p class="muted">${esc(w.description||"No description added.")}</p><p class="small">★ ${Number(w.rating||5).toFixed(1)} demo rating • ${w.reviews||0} reviews</p>${admin?`<button class="danger" onclick="removeWorker('${w.id}')">Remove worker</button>`:`<button class="primary" onclick="sendRequest('${w.id}')">Request this worker</button>`}</article>`}
+function renderWorkers(){let skill=$("filterSkill").value,area=$("filterArea").value.trim().toLowerCase(),status=$("filterStatus").value;let filtered=workers.filter(w=>(!skill||w.skill===skill)&&(!area||w.area.toLowerCase().includes(area))&&(!status||w.status===status));$("workerCards").innerHTML=filtered.length?filtered.map(w=>workerCard(w)).join(""):`<div class="empty">No workers match these filters yet. Try a different category or area, or register a worker profile.</div>`}
+function renderMyProfiles(){let mine=workers.filter(w=>w.createdHere);$("myProfiles").innerHTML=mine.length?mine.map(w=>`<div class="request"><b>${esc(w.name)}</b> — ${esc(w.skill)} in ${esc(w.area)}<p class="muted">Status: ${esc(w.status)} | ${esc(priceText(w))}</p><button class="secondary" onclick="changeStatus('${w.id}')">Change availability</button><button class="danger" onclick="removeWorker('${w.id}')">Delete profile</button></div>`).join(""):`<div class="empty">No profiles created on this browser yet.</div>`}
+function renderRequests(){if(!requests.length){$("requestList").innerHTML='<div class="empty">No work requests yet. Customers can send a request from the worker cards.</div>';return} $("requestList").innerHTML=requests.slice().reverse().map(r=>{let w=workers.find(x=>x.id===r.workerId);return `<div class="request"><h4>Request for ${esc(r.workerName)} (${esc(r.skill)})</h4><p><b>Customer:</b> ${esc(r.customerName)} &nbsp; <b>Area:</b> ${esc(r.area)}</p><p><b>Message:</b> ${esc(r.message||"No details provided")}</p><p><b>Status:</b> ${esc(r.status)}</p>${w&&r.status==="Pending"?`<button class="primary" onclick="updateRequest('${r.id}','Accepted')">Accept</button><button class="secondary" onclick="updateRequest('${r.id}','Rejected')">Reject</button>`:""}${r.status==="Pending"?`<button class="danger" onclick="updateRequest('${r.id}','Cancelled')">Cancel request</button>`:""}<p class="small">${new Date(r.createdAt).toLocaleString()}</p></div>`}).join("")}
+function renderAdmin(){ $("statWorkers").textContent=workers.length;$("statRequests").textContent=requests.length;$("statPending").textContent=requests.filter(r=>r.status==="Pending").length;$("adminWorkers").innerHTML=workers.length?workers.map(w=>workerCard(w,true)).join(""):'<div class="empty">No worker profiles yet.</div>'}
+function render(){renderWorkers();renderMyProfiles();renderRequests();renderAdmin()}
+$("workerForm").addEventListener("submit",e=>{e.preventDefault();let name=$("wName").value.trim(),phone=$("wPhone").value.trim(),skill=$("wSkill").value,area=$("wArea").value.trim(),price=$("wPrice").value,rate=$("wRate").value;if(!name||!phone||!skill||!area){toast("Please fill the required fields.");return}let w={id:crypto.randomUUID(),name,phone,skill,area,price,rate,description:$("wDesc").value.trim(),status:$("wStatus").value,rating:5,reviews:0,createdHere:true,createdAt:Date.now()};workers.unshift(w);save(KEY_W,workers);e.target.reset();fillSkillSelects();render();toast("Worker profile created!")});
+function sendRequest(workerId){let w=workers.find(x=>x.id===workerId);if(!w)return;let customerName=prompt("Your name?");if(!customerName||!customerName.trim())return;let area=prompt("Your area / locality?");if(!area||!area.trim())return;let message=prompt("Describe the work (optional):")||"";requests.push({id:crypto.randomUUID(),workerId,workerName:w.name,skill:w.skill,customerName:customerName.trim(),area:area.trim(),message,status:"Pending",createdAt:Date.now()});save(KEY_R,requests);render();toast("Request sent in this demo!")}
+function updateRequest(id,status){let r=requests.find(x=>x.id===id);if(!r)return;r.status=status;save(KEY_R,requests);render();toast("Request updated: "+status)}
+function removeWorker(id){if(!confirm("Remove this worker profile?"))return;workers=workers.filter(w=>w.id!==id);save(KEY_W,workers);requests=requests.map(r=>r.workerId===id&&r.status==="Pending"?{...r,status:"Worker profile removed"}:r);save(KEY_R,requests);render();toast("Worker removed")}
+function changeStatus(id){let w=workers.find(x=>x.id===id);if(!w)return;let options=["Available","Busy","Offline"],next=options[(options.indexOf(w.status)+1)%options.length];w.status=next;save(KEY_W,workers);render();toast("Status changed to "+next)}
+window.sendRequest=sendRequest;window.updateRequest=updateRequest;window.removeWorker=removeWorker;window.changeStatus=changeStatus;
+document.querySelectorAll("nav button").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));$(btn.dataset.tab).classList.add("active")}));
+["filterSkill","filterArea","filterStatus"].forEach(id=>$(id).addEventListener("input",renderWorkers));
+$("clearFilters").addEventListener("click",()=>{$("filterSkill").value="";$("filterArea").value="";$("filterStatus").value="";renderWorkers()});
+$("resetDemo").addEventListener("click",()=>{if(confirm("This will permanently delete saved workers and requests from this browser. Continue?")){workers=[];requests=[];save(KEY_W,workers);save(KEY_R,requests);render();toast("Demo data reset.")}});
+fillSkillSelects();render();
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(console.warn)); }</script>
+</body>
+</html>
